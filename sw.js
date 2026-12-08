@@ -6,7 +6,7 @@
    - Íconos y manifest: caché primero y se actualizan en segundo plano.
    - Fuentes: caché primero con actualización en segundo plano.
    - /api nunca pasa por la caché. */
-const VERSION = 'cabra-v4-20261208-2345';
+const VERSION = 'cabra-v5-20261208-2355';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
