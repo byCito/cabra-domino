@@ -2,7 +2,7 @@
    - Precarga la app (index.html, manifest, íconos) para que funcione sin internet.
    - Navegación: red primero (siempre la última versión de Vercel) y caché si no hay señal.
    - Fuentes de Google: se guardan al vuelo para verse bien offline. */
-const VERSION = 'cabra-v1';
+const VERSION = 'cabra-v2';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
@@ -27,6 +27,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // La API (conteo de fichas con IA) nunca pasa por la caché.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
   // Páginas: red primero, caché como respaldo offline.
   if (req.mode === 'navigate') {
