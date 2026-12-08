@@ -2,7 +2,7 @@
 // Clave: variable de entorno `conteo` (o GEMINI_API_KEY). Como respaldo acepta la clave
 // que el usuario pegó en Ajustes (cabecera x-gemini-key).
 
-const MODELS = [process.env.GEMINI_MODEL || 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']
+const MODELS = [process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview']
   .filter((m, i, a) => m && a.indexOf(m) === i);
 const PROMPT =
   'Eres un árbitro experto de dominó dominicano. Cuenta con máxima precisión la suma total de los puntos (pips) de todas las fichas de dominó boca arriba visibles en esta imagen. Responde ÚNICAMENTE con un objeto JSON válido con este formato exacto: {"puntos": numero_entero, "fichas_detectadas": numero_entero, "detalle": "breve resumen ej: 6-6 (12) + 5-3 (8)"}. No agregues texto extra ni markdown.';
