@@ -1,10 +1,12 @@
 /* Cabra Dominó · Service Worker (modo sin internet completo)
    - La app es un solo index.html con todo dentro (React, Framer Motion, estilos, fondos y sonidos).
    - Instalación: guarda index.html, manifest, íconos y las fuentes de Google.
-   - Páginas y archivos propios: caché primero (abre al instante) y se actualiza en segundo plano.
+   - La app (index.html): red primero con límite de 3 s, así siempre llega la última versión;
+     sin señal o con señal mala abre al instante desde la caché.
+   - Íconos y manifest: caché primero y se actualizan en segundo plano.
    - Fuentes: caché primero con actualización en segundo plano.
    - /api nunca pasa por la caché. */
-const VERSION = 'cabra-v3';
+const VERSION = 'cabra-v4-20261208-2345';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
@@ -55,6 +57,29 @@ function swr(event, req, cacheName, key) {
   return caches.match(cacheKey, { ignoreSearch: cacheName === SHELL }).then((hit) => hit || update.then((res) => res || offlineFallback(req)));
 }
 
+function networkFirst(req) {
+  return new Promise((resolve) => {
+    let done = false;
+    const fromCache = () => caches.match('./index.html').then((r) => r || caches.match('./'));
+    const timer = setTimeout(() => {
+      fromCache().then((hit) => { if (hit && !done) { done = true; resolve(hit); } });
+    }, 3000);
+    fetch(req, { cache: 'no-store' })
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(SHELL).then((c) => c.put('./index.html', copy));
+        }
+        clearTimeout(timer);
+        if (!done) { done = true; resolve(res); }
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        fromCache().then((hit) => { if (!done) { done = true; resolve(hit || new Response('Sin conexión', { status: 503 })); } });
+      });
+  });
+}
+
 function offlineFallback(req) {
   if (req.mode === 'navigate') return caches.match('./index.html').then((r) => r || caches.match('./'));
   return new Response('', { status: 504, statusText: 'Sin conexión' });
@@ -69,9 +94,9 @@ self.addEventListener('fetch', (event) => {
   // La API (conteo de fichas con IA) nunca pasa por la caché.
   if (same && url.pathname.startsWith('/api/')) return;
 
-  // La app: se abre al instante desde la caché y se baja la versión nueva por detrás.
+  // La app: red primero (versión nueva de Vercel); si no hay señal en 3 s, la copia guardada.
   if (req.mode === 'navigate') {
-    event.respondWith(swr(event, req, SHELL, './index.html'));
+    event.respondWith(networkFirst(req));
     return;
   }
 
