@@ -2,7 +2,7 @@
 // La IA solo identifica cada ficha (izquierda/derecha); la suma la hace este código.
 // Clave: variable de entorno `conteo` (o GEMINI_API_KEY). Respaldo: la clave pegada en Ajustes (x-gemini-key).
 
-const MODELS = [process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-3-flash-preview']
+const MODELS = [process.env.GEMINI_MODEL || 'gemini-3-flash-preview', 'gemini-3.5-flash-lite']
   .filter((m, i, a) => m && a.indexOf(m) === i);
 
 const PROMPT = `Eres un árbitro experto de dominó dominicano (fichas doble seis, valores de 0 a 6 por mitad).
@@ -12,7 +12,16 @@ Reglas:
 - Para cada ficha cuenta los puntos (pips) de la mitad izquierda y de la mitad derecha por separado. Una mitad sin puntos vale 0 (blanca). Ningún lado puede pasar de 6.
 - Si la ficha está vertical, "izquierda" es la mitad de arriba y "derecha" la de abajo.
 - No cuentes la misma ficha dos veces y no inventes fichas que no se vean.
-- Revisa cada mitad con cuidado: 4 es un cuadrado de 4 puntos, 5 es el 4 con un punto en el centro, 6 son dos filas de 3.
+Patrones exactos de cada mitad (reglas geométricas estrictas, revisa cada mitad con cuidado):
+- 0 (Blanca): completely blank half.
+- 1: single dot in the exact center.
+- 2: two diagonal corner dots.
+- 3: three diagonal dots (including center).
+- 4: four corner dots (empty center).
+- 5: four corner dots PLUS one dot in the exact center.
+- 6: two parallel columns of 3 dots (six dots total, NO center dot).
+- Ignore the metallic spinner/rivet in the middle divider line; never count it as a dot.
+- Los reflejos de luz y las sombras no son puntos: un punto es una marca redonda y oscura (o de color) hundida en la ficha.
 Responde ÚNICAMENTE con JSON válido en este formato exacto, sin texto extra ni markdown:
 {"fichas":[{"izquierda":6,"derecha":5,"subtotal":11},{"izquierda":4,"derecha":0,"subtotal":4}],"puntos":15,"detalle":"6-5 (11) + 4-0 (4)"}
 Si no ves ninguna ficha boca arriba responde {"fichas":[],"puntos":0,"detalle":"sin fichas"}.`;
